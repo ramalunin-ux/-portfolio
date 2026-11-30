@@ -134,17 +134,23 @@
     var cursorDot = document.createElement('div');
     cursorDot.className = 'cursor-dot';
     document.body.appendChild(cursorDot);
+    /* added 2026-11: ring that follows the dot (not blended), visible over any footage */
+    var cursorRing = document.createElement('div');
+    cursorRing.className = 'cursor-ring';
+    cursorRing.style.opacity = '0';
+    document.body.appendChild(cursorRing);
+    var both = [cursorDot, cursorRing];
+    cursorDot.style.opacity = '0';
 
     document.addEventListener('mousemove', function(e){
-      cursorDot.style.left = e.clientX + 'px';
-      cursorDot.style.top = e.clientY + 'px';
+      both.forEach(function(d){ d.style.left = e.clientX + 'px'; d.style.top = e.clientY + 'px'; d.style.opacity = '1'; });
     });
-    document.addEventListener('mouseleave', function(){ cursorDot.style.opacity = '0'; });
-    document.addEventListener('mouseenter', function(){ cursorDot.style.opacity = '1'; });
+    document.addEventListener('mouseleave', function(){ both.forEach(function(d){ d.style.opacity = '0'; }); });
+    document.addEventListener('mouseenter', function(){ both.forEach(function(d){ d.style.opacity = '1'; }); });
 
     document.querySelectorAll('a, button').forEach(function(el){
-      el.addEventListener('mouseenter', function(){ cursorDot.classList.add('expanded'); });
-      el.addEventListener('mouseleave', function(){ cursorDot.classList.remove('expanded'); });
+      el.addEventListener('mouseenter', function(){ both.forEach(function(d){ d.classList.add('expanded'); }); });
+      el.addEventListener('mouseleave', function(){ both.forEach(function(d){ d.classList.remove('expanded'); }); });
     });
 
     document.querySelectorAll('.ctas > a, .frm .send').forEach(function(btn){
