@@ -582,10 +582,9 @@ var FS=['precision highp float;',
 'void main(){',
 ' vec2 uv=(gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y);uv-=uM*uR*.06;',
 ' float a=atan(uv.y,uv.x);float r=length(uv);',
-' float breathe=1.+.03*sin(uT*1.25)*uAlive+.005*sin(uT*9.1)*uAlive;',
-' float R=uR*uBody*breathe*(1.+.05*uHover);',
-' float rip=uNear*.05*pow(max(0.,cos(a-uMA)),5.)*(.6+.4*sin(uT*8.-r/uR*10.));',
-' float edge=R*(1.+(.024+.05*uMolten)*snoise(vec3(cos(a)*1.3,sin(a)*1.3,uT*(.3+.5*uMolten)))+(.009+.02*uMolten)*snoise(vec3(cos(a)*3.,sin(a)*3.,uT*.6))+rip);',
+' float breathe=1.+.012*sin(uT*.9)*uAlive;',
+' float R=uR*uBody*breathe*(1.+.02*uHover);',
+' float edge=R;float aa=1.5/min(uRes.x,uRes.y);',
 ' vec3 col=vec3(0.);float alpha=0.;',
 ' if(R>.0005&&r<edge){',
 '  vec2 q=uv/edge;float z=sqrt(max(0.,1.-dot(q,q)));vec3 n=normalize(vec3(q,z));',
@@ -593,19 +592,20 @@ var FS=['precision highp float;',
 '  float diff=max(dot(n,L),0.);float spec=pow(max(dot(reflect(-L,n),vec3(0.,0.,1.)),0.),28.);',
 '  float swirl=snoise(vec3(n.xy*2.2+uT*.1,uT*.28))*.5+.5;',
 '  vec3 deep=vec3(.015,.11,.045),mid=vec3(.06,.62,.24),hi=vec3(.55,1.,.7);',
-'  col=mix(deep,mid,diff*.85+swirl*.3);col=mix(col,hi,pow(diff,6.)*.8);col+=spec*.9;',
+'  col=mix(deep,mid,diff*.85+swirl*.3);col=mix(col,hi,pow(diff,6.)*.8);col+=spec*.35;',
 '  float cs=1.-abs(snoise(vec3(n.xy*3.6+vec2(uT*.13,-uT*.09),uT*.35)));col+=hi*pow(cs,24.)*(.05+.05*uHover)*uAlive;',
 '  float fres=pow(1.-z,2.5);col+=vec3(.1,.85,.35)*fres*(.7+.4*uHover);',
 '  col=mix(col,vec3(.75,1.,.85),uMolten*.45*(1.-z*.6));',
-'  col+=vec3(.85,1.,.9)*exp(-length(q-vec2(-.18,.24))*5.)*(.18+.9*uFlash+.25*uMolten);',
+'  col+=vec3(.85,1.,.9)*exp(-length(q-vec2(-.16,.2))*2.6)*(.14+.6*uFlash+.2*uMolten);',
+'  float tp=pow(max(0.,dot(q,vec2(cos(uMA),sin(uMA)))),3.);col+=hi*uNear*.22*tp*(.5+.5*sin(uT*4.-length(q)*10.));',
 '  col*=1.+.18*uHover+1.1*uFlash;',
-'  alpha=smoothstep(edge+uR*.006,edge-uR*.03,r);',
+'  alpha=smoothstep(edge+aa,edge-aa,r);',
 ' }',
 ' float out_=max(r-edge,0.)/uR;',
 ' float halo=exp(-out_*2.6)*(.5+.3*uHover+1.3*uFlash)*(1.-step(r,edge-uR*.012))*min(1.,uBody*1.4);',
 ' col+=vec3(.1,.79,.29)*halo;alpha=max(alpha,halo*.9);',
 ' float e=0.;',
-' for(int k=0;k<2;k++){float ph=fract(uT*.33+float(k)*.5);float rr=edge+ph*uR*1.25;e+=exp(-pow((r-rr)/(uR*.028),2.))*(1.-ph)*(1.-ph)*.32*uAlive;}',
+' for(int k=0;k<2;k++){float ph=fract(uT*.2+float(k)*.5);float rr=edge+ph*uR*1.25;e+=exp(-pow((r-rr)/(uR*.028),2.))*(1.-ph)*(1.-ph)*.32*uAlive;}',
 ' if(uRing>0.&&uRing<1.){float rr=edge+uRing*uR*1.9;e+=exp(-pow((r-rr)/(uR*(.04+.06*uRing)),2.))*(1.-uRing)*1.3;}',
 ' if(uPulse>0.&&uPulse<1.){float rr=edge+uPulse*uR*1.5;e+=exp(-pow((r-rr)/(uR*.045),2.))*(1.-uPulse)*.9;}',
 ' float ray=pow(.5+.5*sin(a*9.+snoise(vec3(cos(a),sin(a),uT*.15))*2.+uT*.25),14.)*exp(-out_*2.2)*.16*uAlive*step(edge,r);',
@@ -631,13 +631,14 @@ function drawOrb(o){if(!gl)return;gl.viewport(0,0,oc.width,oc.height);gl.uniform
 function drawOrb2D(cx,cy,R,a){if(R<1||a<.01)return;var g=x.createRadialGradient(cx-R*.3,cy-R*.35,R*.05,cx,cy,R);g.addColorStop(0,'rgba(170,255,200,'+a+')');g.addColorStop(.45,'rgba(25,201,74,'+a+')');g.addColorStop(1,'rgba(6,40,16,'+a+')');x.fillStyle=g;x.beginPath();x.arc(cx,cy,R,0,6.2832);x.fill()}
 
 /* ---------- layout: docks + scroll anchors ---------- */
-var PHONE,DPR,W,H,sX,sY,SD,PD,A={};
+var PHONE,DPR,W,H,sX,sY,SD,PD,A={},Rh=150;
+function F(y){var K=A.K;for(var i=1;i<K.length;i++)if(y<=K[i][0]){var a=K[i-1],b=K[i];return a[1]+(b[1]-a[1])*cl((y-a[0])/(b[0]-a[0]))}return 1}
 function rel(e,top){var b=e.getBoundingClientRect();return{l:b.left,t:b.top-top,r:b.right,b:b.bottom-top}}
 function layout(){PHONE=innerWidth<761;var vw=innerWidth,vh=innerHeight;
  DPR=Math.min(devicePixelRatio||1,PHONE?1:1.25);W=c.width=Math.round(vw*DPR);H=c.height=Math.round(vh*DPR);
  var r=vis.getBoundingClientRect();sX=r.left+r.width/2;sY=Math.min(r.top+scrollY+r.height/2,vh*.55);
  var m=Math.max(0,(vw-1240)/2)+Math.min(64,Math.max(20,vw*.05)),right=vw-m;
- if(PHONE)PD={D:56,x:vw-14-28,y:14+28};else if(m>=150){var d2=Math.min(150,m-28);PD={D:d2,x:vw-m/2,y:112+d2/2}}else PD={D:84,x:vw-16-42,y:16+42};
+ if(PHONE)PD={D:56,x:vw-14-28,y:14+28};else if(m>=150){var d2=Math.min(150,m-44);PD={D:d2,x:vw-m/2,y:112+d2/2}}else PD={D:84,x:vw-16-42,y:16+42};
  SD=null;
  if(!PHONE&&pin&&getComputedStyle(pin).position==='sticky'){var pt=pin.getBoundingClientRect().top,a=rel(h2,pt),cc=rel(ctl,pt),hn=rel(hint,pt),d=rel(dia,pt);
   var L=Math.max(a.r,cc.r,hn.r)+48,T=Math.max(8,a.t-30),B=d.t-14,fw=right-L,fh=B-T,D=Math.min(fh*.92,fw*.55,200);
@@ -645,7 +646,7 @@ function layout(){PHONE=innerWidth<761;var vw=innerWidth,vh=innerHeight;
  if(!SD)SD=PD;
  OS=Math.round(Math.max(SD.D,PD.D)*2.7);ODPR=Math.min(devicePixelRatio||1,PHONE?1.5:1.75);oc.style.width=oc.style.height=OS+'px';oc.width=oc.height=Math.round(OS*ODPR);
  var heroEnd=Math.max(0,hero.offsetHeight-vh),sT=dtop(story),span=Math.max(vh*.5,story.offsetHeight-vh);
- A={heroEnd:heroEnd,sT:sT,span:span,mg0:heroEnd*.5,mg1:sT+span*.06,gl0:sT+span,gl1:sT+span+vh*.75}}
+ var h1=Math.max(heroEnd,vh*.6),s0=Math.max(sT,h1+vh*.3);A={heroEnd:h1,sT:s0,span:span,gl0:s0+span*.86,gl1:s0+span*.99,K:[[0,0],[h1,.45],[s0,.56],[s0+span*.44,1]]};Rh=PHONE?r.width*.33:Math.min(r.width*.3,190)}
 layout();
 
 /* ---------- reduced motion: the finished orb, static ---------- */
@@ -662,7 +663,7 @@ var N=PHONE?90:250,P=[],gold=Math.PI*(3-Math.sqrt(5));
 for(var i=0;i<N;i++){var y=1-i/(N-1)*2,rr=Math.sqrt(1-y*y),th=gold*i,keep=Math.random()<(PHONE?.18:.15);
  P.push({sx:Math.cos(th)*rr,sy:y,sz:Math.sin(th)*rr,a0:Math.random()*6.2832,r0:.05+Math.pow(Math.random(),1.45)*1.1,w:0,k:.7+Math.random()*.9,d:Math.random(),
   ha:Math.random()*6.2832,hr:1.5+Math.random()*1.7,hw:(.25+Math.random()*.3)*(Math.random()<.8?1:-1),ph:Math.random()*6.28,
-  keep:keep,ka:Math.random()*6.2832,kr:1.22+Math.random()*.7,kw:(.35+Math.random()*.35)*(Math.random()<.75?1:-1),kt:(Math.random()-.5)*.9,nb:[],push:0})}
+  keep:keep,ka:Math.random()*6.2832,kr:1.22+Math.random()*.7,kw:(.1+Math.random()*.08)*(Math.random()<.75?1:-1),kt:(Math.random()-.5)*.9,nb:[],push:0})}
 for(var i=0;i<N;i++)P[i].w=(.07+Math.random()*.08)/(P[i].r0+.3);
 for(var i=0;i<N;i++){var best=[];for(var k=0;k<N;k++)if(k!==i){var a=P[i],b=P[k];best.push([(a.sx-b.sx)*(a.sx-b.sx)+(a.sy-b.sy)*(a.sy-b.sy)+(a.sz-b.sz)*(a.sz-b.sz),k])}
  best.sort(function(p,q){return p[0]-q[0]});P[i].nb=[best[0][1],best[1][1],best[2][1]].filter(function(k){return k>i})}
@@ -682,7 +683,7 @@ var __f=0,__sp=0,__fc=0,__ft=0,__fps=0;var t0=performance.now(),last=0,run=false
 var locked=false,lockT=99,unlockT=99,laAt=0,la=0,ox=0,oy=0,near=0,hov=0,jy=-1,hoverCls=false;
 function frame(now){if(!run)return;var t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000||0);last=now;
  var ty=scrollY;jy=jy<0?ty:jy+(ty-jy)*.14;var y=jy;
- var mg=seg(y,A.mg0,A.mg1),sp=cl((y-A.sT)/A.span),f=cl((sp-.08)/(.44-.08)),gd=seg(y,A.gl0,A.gl1);__f=f;__sp=sp;__fc++;if(now-__ft>1000){__fps=__fc;__fc=0;__ft=now}
+ var sp=cl((y-A.sT)/A.span),f=F(y),gd=seg(y,A.gl0,A.gl1),tr=seg(y,A.heroEnd*.9,A.sT);__f=f;__sp=sp;__fc++;if(now-__ft>1000){__fps=__fc;__fc=0;__ft=now}
  /* lock with hysteresis; the bloom and absorption run on time, everything else on scroll */
  if(!locked&&f>=.93){locked=true;lockT=0}else if(locked&&f<.88){locked=false;unlockT=0;laAt=la}
  if(locked){lockT+=dt;la=1-Math.exp(-lockT*5.5)}else{unlockT+=dt;la=laAt*Math.exp(-unlockT*7)}
@@ -695,7 +696,7 @@ function frame(now){if(!run)return;var t=(now-t0)/1000,dt=Math.min(.05,(now-last
  var CX=dX+ox,CY=dY+oy;cur.x=CX;cur.y=CY;cur.D=Dk;cur.alive=la;
  if(pulseT>=0){pulseT+=dt;if(pulseT>1)pulseT=-1}kick*=Math.exp(-dt*3);
  /* formation phases (scroll): approach .0-.55 (spiral in), compress .55-.8, fuse .62-.93 */
- var comp=seg(f,.55,.8),fuse=seg(f,.62,.93);
+ var comp=seg(f,.6,.85),fuse=seg(f,.72,.93);
  var spring=1-.2*Math.exp(-lockT*4.2)*Math.cos(lockT*10.5);
  var body=lerp(.8*fuse,spring,la),molten=fuse*(1-la)*.9+(locked?Math.exp(-lockT*2.2)*.5:0);
  var flash=locked?Math.exp(-lockT*3)*(1-Math.exp(-lockT*28)):0,ring=locked&&lockT<1.2?lockT/1.2:-1;
@@ -708,40 +709,39 @@ function frame(now){if(!run)return;var t=(now-t0)/1000,dt=Math.min(.05,(now-last
  /* nodes */
  x.clearRect(0,0,W,H);
  if(!gl)drawOrb2D(CX*DPR,CY*DPR,R*body*DPR,Math.min(1,body*1.3));
- var Rv=Math.hypot(W,H)*.5,SX=sX*DPR,SY=sY*DPR,cX=CX*DPR,cY=CY*DPR,Rp=R*DPR;
+ var Rv=Math.hypot(W,H)*.5,SX=sX*DPR,SY=sY*DPR,cX=CX*DPR,cY=CY*DPR,Rp=R*DPR;var vr=vis.getBoundingClientRect(),et=tr*tr*(3-2*tr),Rn0=lerp(Rh,R,et),vcx=vr.left+vr.width/2,vcy=Math.max(vr.top+vr.height/2,Rn0+24),nX=lerp(vcx,CX,et)*DPR,nY=lerp(vcy,CY,et)*DPR,Rn=lerp(Rh,R,et)*DPR;
  rot+=dt*(.18+.9*comp*(1-fuse)+.1);var cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(.32),st=Math.sin(.32);
  var rects=[];for(var q=0;q<TX.length;q++){var bb=TX[q].getBoundingClientRect();if(bb.bottom>0&&bb.top<innerHeight&&bb.width)rects.push([(bb.left-10)*DPR,(bb.top-8)*DPR,(bb.right+10)*DPR,(bb.bottom+8)*DPR])}
- var phA=PHONE?.55:1,rad=lerp(1.02,.84,comp),hazeBoost=1+near*2.2+kick*3,mxp=mx*DPR,myp=my*DPR;
+ var phA=PHONE?.55:1,rad=lerp(1.02,.84,comp),hazeBoost=1+near*.8+kick*1.2,mxp=mx*DPR,myp=my*DPR;
  x.globalCompositeOperation='lighter';
  /* glow that gathers with the cloud */
- var gA=(.05+.12*mg*(1-la)+.12*comp*(1-la))*phA;if(gA>.01){var g=x.createRadialGradient(cX,cY,Rp*.2,cX,cY,Rp*2.6);g.addColorStop(0,'rgba(25,201,74,'+gA.toFixed(3)+')');g.addColorStop(1,'rgba(25,201,74,0)');x.fillStyle=g;x.fillRect(cX-Rp*2.6,cY-Rp*2.6,Rp*5.2,Rp*5.2)}
+ var gA=(.04+.14*seg(f,.08,.45))*(1-la)*phA;if(gA>.01){var g=x.createRadialGradient(nX,nY,Rn*.2,nX,nY,Rn*2.4);g.addColorStop(0,'rgba(25,201,74,'+gA.toFixed(3)+')');g.addColorStop(1,'rgba(25,201,74,0)');x.fillStyle=g;x.fillRect(nX-Rn*2.4,nY-Rn*2.4,Rn*4.8,Rn*4.8)}
  for(var i=0;i<N;i++){var p=P[i];
   /* 1 hero swirl */
   var an=p.a0+t*p.w,r0=p.r0*Rv*(1+.06*Math.sin(t*.4+p.ph)),wx=SX+Math.cos(an)*r0,wy=SY+Math.sin(an)*r0*.72;
   /* 2 haze orbit around the dock */
-  var ha=p.ha+t*p.hw*.5,hr=p.hr*Rp,hx=cX+Math.cos(ha)*hr,hy=cY+Math.sin(ha)*hr*.5;
-  var m_i=sm((mg-p.d*.5)/.5),px=lerp(wx,hx,m_i),py=lerp(wy,hy,m_i);
+  var px=wx,py=wy;
   /* 3 sphere target, rotating */
-  var X=p.sx,Y=p.sy,Z=p.sz,x1=X*cr-Z*sr,z1=X*sr+Z*cr,y1=Y*ct-z1*st,z2=Y*st+z1*ct,s=2.8/(2.8+z2),bx=x1*Rp*rad*s,by=y1*Rp*rad*s;
-  var ap=sm((f/.55-p.d*.55)/.45);
-  if(ap>0){var r1=Math.hypot(px-cX,py-cY),a1=Math.atan2(py-cY,px-cX),r2=Math.hypot(bx,by),a2=Math.atan2(by,bx),da=a2-a1;da=Math.atan2(Math.sin(da),Math.cos(da));
-   var aa=a1+da*ap+(1-ap)*ap*2.4,rr2=lerp(r1,r2,ap*ap*(3-2*ap));px=cX+Math.cos(aa)*rr2;py=cY+Math.sin(aa)*rr2}
+  var X=p.sx,Y=p.sy,Z=p.sz,x1=X*cr-Z*sr,z1=X*sr+Z*cr,y1=Y*ct-z1*st,z2=Y*st+z1*ct,s=2.8/(2.8+z2),bx=x1*Rn*rad*s,by=y1*Rn*rad*s;
+  var ap=sm((f/.4-p.d*.5)/.5);
+  if(ap>0){var r1=Math.hypot(px-nX,py-nY),a1=Math.atan2(py-nY,px-nX),r2=Math.hypot(bx,by),a2=Math.atan2(by,bx),da=a2-a1;da=Math.atan2(Math.sin(da),Math.cos(da));
+   var aa=a1+da*ap+(1-ap)*ap*2.4,rr2=lerp(r1,r2,ap*ap*(3-2*ap));px=nX+Math.cos(aa)*rr2;py=nY+Math.sin(aa)*rr2}
   /* 4 lock: most nodes are absorbed into the body, a few keep orbiting as haze */
   var al=1;
-  if(la>.001){if(p.keep){var ka=p.ka+t*p.kw*hazeBoost*.6,kr=p.kr*Rp*(1+kick*.5+.05*Math.sin(t*1.3+p.ph)),kx=cX+Math.cos(ka)*kr,ky=cY+Math.sin(ka)*kr*(.42+p.kt*.3)+Math.cos(ka)*kr*p.kt*.25;px=lerp(px,kx,la);py=lerp(py,ky,la)}
+  if(la>.001){if(p.keep){var ka=p.ka+t*p.kw*hazeBoost*.6,kr=p.kr*Rp*(1+kick*.35),kx=cX+Math.cos(ka)*kr,ky=cY+Math.sin(ka)*kr*(.42+p.kt*.3)+Math.cos(ka)*kr*p.kt*.25;px=lerp(px,kx,la);py=lerp(py,ky,la)}
    else{px=lerp(px,cX+(px-cX)*.55,la);py=lerp(py,cY+(py-cY)*.55,la);al=1-la}}
   /* cursor push on the forming sphere */
-  var want=has&&ap>.8&&z2<.3&&la<.5?Math.max(0,1-Math.hypot(px-mxp,py-myp)/(Rp*.6))*(1-fuse):0;p.push+=(want-p.push)*.12;
-  if(p.push>.001){px+=(px-cX)/Rp*p.push*Rp*.16;py+=(py-cY)/Rp*p.push*Rp*.16}
+  var want=has&&ap>.8&&z2<.3&&la<.5?Math.max(0,1-Math.hypot(px-mxp,py-myp)/(Rn*.6))*(1-fuse):0;p.push+=(want-p.push)*.12;
+  if(p.push>.001){px+=(px-nX)/Rn*p.push*Rn*.16;py+=(py-nY)/Rn*p.push*Rn*.16}
   var dim=1;for(var q=0;q<rects.length;q++){var Rr=rects[q];if(px>Rr[0]&&px<Rr[2]&&py>Rr[1]&&py<Rr[3]){dim=.25;break}}
   pr2[i]=[px,py,z2,ap,p.push,dim*al]}
  /* mesh lines: appear as nodes arrive, thicken under compression, melt into the body */
  var lineA=(1-fuse*.85)*(1-la);
- if(lineA>.01){x.lineWidth=Math.max(1,DPR*(.6+1.1*comp)*Math.min(1.3,R/60));
+ if(lineA>.01){x.lineWidth=Math.max(1,DPR*(.6+1.1*comp)*Math.min(1.3,Rn/DPR/60));
   for(var i=0;i<N;i++){var a=pr2[i];for(var mm=0;mm<P[i].nb.length;mm++){var b2=pr2[P[i].nb[mm]],ap2=Math.min(a[3],b2[3]);if(ap2<.6)continue;
    var front=.5-(a[2]+b2[2])*.25;x.strokeStyle='rgba('+Math.round(25+90*comp)+','+Math.round(201+40*comp)+','+Math.round(74+60*comp)+','+((ap2-.6)*2.2*cl(front+.35)*lineA*phA*Math.min(a[5],b2[5])).toFixed(3)+')';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b2[0],b2[1]);x.stroke()}}}
- for(var i=0;i<N;i++){var a=pr2[i],k=a[3],A_=a[5];if(A_<.01)continue;var dep=cl(.55-a[2]*.45)*k+.6*(1-k),tw=.8+.2*Math.sin(t*2+P[i].ph),hot=a[4]+comp*k*.5;
-  var sc=P[i].keep&&la>.5?.8:((1-k)*(.9+1.1*dep)*P[i].k+k*(1+1.3*dep)*Math.min(1.4,R/55));
+ for(var i=0;i<N;i++){var a=pr2[i],k=a[3],A_=a[5];if(A_<.01)continue;var dep=cl(.55-a[2]*.45)*k+.6*(1-k),tw=P[i].keep&&la>.5?.92+.08*Math.sin(t*.7+P[i].ph):.8+.2*Math.sin(t*2+P[i].ph),hot=a[4]+comp*k*.5;
+  var sc=P[i].keep&&la>.5?.8:((1-k)*(.9+1.1*dep)*P[i].k+k*(1+1.3*dep)*Math.min(1.4,Rn/DPR/55));
   var Aa=((.35+.65*dep)*tw*(.9+.1*k)+hot*.3)*A_*phA;
   x.fillStyle='rgba('+Math.round(120-95*k+110*hot)+','+Math.round(225+25*hot)+','+Math.round(150-76*k+70*hot)+','+cl(Aa).toFixed(3)+')';x.beginPath();x.arc(a[0],a[1],(sc+1.2*hot)*DPR,0,6.2832);x.fill()}
  x.globalCompositeOperation='source-over';
