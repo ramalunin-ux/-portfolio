@@ -1,14 +1,13 @@
-/* ramalunin.com, refresh 2026-11 (A balanced, v18). Runtime ported from the approved preview,
-   plus the original site's REACTIVE reveals, TILT, HERO PARALLAX and CURSOR + MAGNETIC blocks (index.html @ 5101836). */
+
 (function(){
   var site = document.getElementById("site");
   var reduceM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* strips: constant speed (~34 px/s) */
+  
   function speed(){ site.querySelectorAll(".strip .track").forEach(function(t){ var w = t.scrollWidth/2, pps = parseFloat(t.closest(".strip").dataset.pps) || 34; if (w > 0) t.style.setProperty("--dur", (w/pps).toFixed(1)+"s"); }); }
   speed(); window.addEventListener("resize", speed, {passive:true});
 
-  /* posters: set just before a video comes near the screen (saves ~1 MB on first load) */
+  
   (function(){
     var pv = site.querySelectorAll("video[data-poster]");
     function show(v){ if (v.dataset.poster && !v.getAttribute("poster")) v.setAttribute("poster", v.dataset.poster); }
@@ -17,19 +16,19 @@
     pv.forEach(function(v){ po.observe(v); });
   })();
 
-  /* every loop loads and plays only while on screen, staggered */
+  
   var vObs = [];
   function arm(){
     vObs.forEach(function(o){ o.disconnect(); }); vObs = [];
     if (!("IntersectionObserver" in window)) return;
     site.querySelectorAll("video.lz").forEach(function(v, i){
       if (v.closest("[hidden]")) return;
-      if (v.dataset.desk && window.innerWidth < 700) return; /* phone: strip tiles stay as poster stills */
+      if (v.dataset.desk && window.innerWidth < 700) return; 
       var timer = null, delay = (i % 6) * 120;
       var io = new IntersectionObserver(function(es){ es.forEach(function(e){
         if (e.isIntersecting){
-          if (reduceM) return; /* reduced motion: posters only */
-          if (document.body.classList.contains("lb-open")) return; /* lightbox open: background stays paused */
+          if (reduceM) return; 
+          if (document.body.classList.contains("lb-open")) return; 
           if (!v.src){ v.src = (v.dataset.srcSm && window.innerWidth < 700) ? v.dataset.srcSm : v.dataset.src; }
           clearTimeout(timer); timer = setTimeout(function(){ var p = v.play(); if (p && p.catch) p.catch(function(){}); }, delay);
         } else { clearTimeout(timer); v.pause(); }
@@ -37,10 +36,10 @@
       io.observe(v); vObs.push(io);
     });
   }
-  /* loops start right after the page has loaded, so first paint is the posters (faster LCP) */
+  
   if (document.readyState === "complete") arm(); else window.addEventListener("load", function(){ setTimeout(arm, 150); });
 
-  /* counters count up once on view (final value at rest) */
+  
   if (!reduceM && "IntersectionObserver" in window){
     site.querySelectorAll(".cnt").forEach(function(el){
       var target = el.textContent, m = target.match(/^([\d,]+)(.*)$/); if (!m) return;
@@ -53,7 +52,7 @@
     });
   }
 
-  /* portrait: colour at the top, grey once ~70% of the hero has scrolled away (opacity only) */
+  
   var fr = site.querySelector("[data-fade]");
   var hero = fr && fr.closest(".hero"), col = fr && fr.querySelector("img.col"), queued = false;
   function update(){
@@ -64,14 +63,14 @@
   }
   if (hero){ window.addEventListener("scroll", function(){ if (!queued){ queued = true; requestAnimationFrame(update); } }, {passive:true}); update(); }
 
-  /* phone menu */
+  
   var menu = site.querySelector(".nav .menu"), lk = site.querySelector(".nav .lk");
   if (menu && lk){
     menu.addEventListener("click", function(){ var o = lk.classList.toggle("open"); menu.setAttribute("aria-expanded", o); });
     lk.addEventListener("click", function(e){ if (e.target.closest("a")){ lk.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); } });
   }
 
-  /* All work filter: hides cards, keeps the date order */
+  
   var wk = site.querySelector(".wk");
   function showWork(f, client){
     var all = (f==="all" && !client);
@@ -86,7 +85,7 @@
     site.querySelectorAll("button.seeall").forEach(function(b){ b.addEventListener("click", function(){ showWork("", b.dataset.client); var t=site.querySelector(".filters"); if(t) window.scrollTo({top: t.getBoundingClientRect().top + window.scrollY - 20, behavior: reduceM ? "auto" : "smooth"}); }); });
   }
 
-  /* All work: full-video lightbox with sound (Rama 11-30). Sources load only on open, never preloaded. */
+  
   var lb = document.querySelector(".lb");
   if (lb){
     var stage = lb.querySelector(".lb-stage"), cap = lb.querySelector(".lb-cap"), bx = lb.querySelector(".lb-x"),
@@ -131,18 +130,18 @@
       if (e.key === "Escape") close();
       else if (e.key === "ArrowLeft" && group.length > 1) show(idx - 1);
       else if (e.key === "ArrowRight" && group.length > 1) show(idx + 1);
-      else if (e.key === "Tab"){ /* keep focus inside the dialog */
+      else if (e.key === "Tab"){ 
         var f = [].slice.call(lb.querySelectorAll("button:not([hidden]), iframe, video")), a = document.activeElement;
         if (!f.length) return; var first = f[0], last = f[f.length - 1];
         if (e.shiftKey && a === first){ e.preventDefault(); last.focus(); } else if (!e.shiftKey && a === last){ e.preventDefault(); first.focus(); }
       }
     });
-    var tx = null; /* swipe to the next video in the same card */
+    var tx = null; 
     lb.addEventListener("touchstart", function(e){ tx = e.touches[0].clientX; }, {passive:true});
     lb.addEventListener("touchend", function(e){ if (tx === null || group.length < 2) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 60) show(idx + (dx < 0 ? 1 : -1)); }, {passive:true});
   }
 
-  /* contact form: stay on the page (Formspree AJAX), fall back to a normal POST */
+  
   var form = site.querySelector("form.frm");
   if (form && window.fetch && window.FormData){
     form.addEventListener("submit", function(e){
@@ -154,9 +153,9 @@
     });
   }
 
-  /* ===== from the original site ===== */
+  
 
-  /* REACTIVE: scroll reveals */
+  
   if (!reduceM && "IntersectionObserver" in window){
     var revealObs = new IntersectionObserver(function(entries){
       entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); revealObs.unobserve(e.target); } });
@@ -168,7 +167,7 @@
     });
   }
 
-  /* TILT: the hero photo follows the cursor */
+  
   var tiltFrame = site.querySelector('.hero .pic');
   if (tiltFrame && !reduceM){
     document.addEventListener('mousemove', function(e){
@@ -189,7 +188,7 @@
     }, { passive: true });
   }
 
-  /* HERO PARALLAX: the photo drifts down slower than the page */
+  
   var heroImgWrap = site.querySelector('.hero .pic-wrap');
   if (heroImgWrap && !reduceM){
     window.addEventListener('scroll', function(){
@@ -197,12 +196,12 @@
     }, { passive: true });
   }
 
-  /* CURSOR + MAGNETIC */
+  
   if (window.matchMedia('(pointer: fine)').matches) {
     var cursorDot = document.createElement('div');
     cursorDot.className = 'cursor-dot';
     document.body.appendChild(cursorDot);
-    /* added 2026-11: ring that follows the dot (not blended), visible over any footage */
+    
     var cursorRing = document.createElement('div');
     cursorRing.className = 'cursor-ring';
     cursorRing.style.opacity = '0';

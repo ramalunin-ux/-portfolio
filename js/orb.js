@@ -1,6 +1,4 @@
-/* /orb page: WebGL orb hero, scroll-revealed hook, a video travelling through the system diagram.
-   No libraries. Noise: 3D simplex noise by Ian McEwan, Ashima Arts (MIT License, github.com/ashima/webgl-noise).
-   Reduced motion: one static frame, all stages shown, nothing moves. */
+
 (function () {
   'use strict';
   var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -8,19 +6,19 @@
   var root = document.documentElement;
   if (RM) root.classList.add('orb-rm');
 
-  /* ---------------- WebGL orb ---------------- */
+  
   var canvas = document.querySelector('.orb-gl');
   var mouse = { x: 0, y: 0, tx: 0, ty: 0 }, scrollP = 0, heroVisible = true;
 
   function startOrb() {
     if (!canvas) return;
     var gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' });
-    if (!gl) return; /* CSS orb underneath stays */
+    if (!gl) return; 
     var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
     var FS = [
       'precision highp float;',
       'uniform vec2 uRes;uniform float uT;uniform vec2 uM;uniform float uS;uniform float uSpk;',
-      /* Ashima simplex noise (MIT) */
+      
       'vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}',
       'vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}',
       'float snoise(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);',
@@ -39,7 +37,7 @@
       ' vec2 uv=(gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y);',
       ' float breathe=1.+.035*sin(uT*1.25);',
       ' float R=.30*breathe*(1.-.12*uS);',
-      ' uv-=uM*.035;',                                   /* the orb leans toward the cursor */
+      ' uv-=uM*.035;',                                   
       ' float a=atan(uv.y,uv.x);float r=length(uv);',
       ' float edge=R+.0065*snoise(vec3(cos(a)*1.3,sin(a)*1.3,uT*.3))+.0025*snoise(vec3(cos(a)*3.,sin(a)*3.,uT*.5));',
       ' vec3 col=vec3(0.);float alpha=0.;',
@@ -55,7 +53,7 @@
       ' }',
       ' float halo=exp(-max(r-edge,0.)*9.)*(.55+.35*uS)*(1.-step(r,edge-.004));',
       ' col+=vec3(.1,.79,.29)*halo;alpha=max(alpha,halo*.9);',
-      /* sparkles: a sparse hashed field that drifts outward */
+      
       ' vec2 g=uv*uSpk;vec2 id=floor(g);vec2 f=fract(g)-.5;float h=hash(id);',
       ' if(h>.93&&r>edge*1.05){vec2 o=vec2(hash(id+3.1),hash(id+7.7))-.5;float d=length(f-o*.6);',
       '  float tw=.5+.5*sin(uT*(1.+h*2.)+h*40.);float sp=smoothstep(.06,0.,d)*tw*exp(-(r-edge)*3.2);',
@@ -83,7 +81,7 @@
     var t0 = performance.now(), running = false, shown = false;
     function frame(now) {
       if (!running) return;
-      /* spring-ish follow: the orb eases toward the cursor instead of snapping to it */
+      
       mouse.x += (mouse.tx - mouse.x) * 0.06; mouse.y += (mouse.ty - mouse.y) * 0.06;
       gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform1f(U.uT, (now - t0) / 1000);
       gl.uniform2f(U.uM, mouse.x, mouse.y); gl.uniform1f(U.uS, scrollP); gl.uniform1f(U.uSpk, PHONE ? 9 : 14);
@@ -102,24 +100,24 @@
     mouse.tx = (e.clientX / innerWidth - 0.5) * 2; mouse.ty = -(e.clientY / innerHeight - 0.5) * 2;
   }, { passive: true });
 
-  /* ---------------- scroll: hero hook + story ---------------- */
+  
   var hero = document.querySelector('.orb-hero'), words = [].slice.call(document.querySelectorAll('.orb-hook .w'));
   var story = document.querySelector('.orb-story'), stages = [].slice.call(document.querySelectorAll('.st-copy'));
   var nodes = [].slice.call(document.querySelectorAll('.st-node')), tokA = document.querySelector('.tok-a'), tokB = document.querySelector('.tok-b');
   var pathA = document.querySelector('.path-a'), pathB = document.querySelector('.path-b'), trailA = document.querySelector('.trail-a'), trailB = document.querySelector('.trail-b');
   var loops = document.querySelector('.st-loops');
-  /* posters for the publish loops load only when the story gets near (keeps the first load light) */
+  
   if (loops) new IntersectionObserver(function (es, ob) { if (es[0].isIntersecting) { ob.disconnect();
     [].forEach.call(loops.querySelectorAll('video[data-poster]'), function (v) { v.poster = v.getAttribute('data-poster'); }); } },
     { rootMargin: '600px 0px' }).observe(story || loops);
   var lenA = pathA ? pathA.getTotalLength() : 0, lenB = pathB ? pathB.getTotalLength() : 0;
-  /* stage thresholds on the story's scroll progress: idea, leads, QA, review, publish */
+  
   var TH = [0, 0.16, 0.46, 0.64, 0.82];
   var current = -1;
 
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function progress(el) { var r = el.getBoundingClientRect(); var span = r.height - innerHeight; return span > 0 ? clamp(-r.top / span) : 0; }
-  /* The token's position along the main path for a story progress p (idea at 0, QA at .55 of the path, review .78, publish 1) */
+  
   function fracAtX(x) { var lo = 0, hi = 1; for (var i = 0; i < 24; i++) { var m = (lo + hi) / 2; if (pathA.getPointAtLength(lenA * m).x < x) lo = m; else hi = m; } return lo; }
   var fQA = pathA ? fracAtX(620) : 0.55, fRev = pathA ? fracAtX(800) : 0.78;
   var KEYS = [[0, 0], [0.16, 0.03], [0.46, fQA], [0.64, fRev], [0.82, 1], [1, 1]];
@@ -145,7 +143,7 @@
     if (story && pathA && !PHONE) {
       var p = progress(story), f = along(p);
       place(tokA, pathA, lenA, f);
-      /* the UI lead travels its own branch in parallel, then merges into QA */
+      
       place(tokB, pathB, lenB, clamp(f / fQA));
       tokB.style.opacity = f > 0.02 && f < fQA + 0.005 ? 1 : 0;
       trailA.style.strokeDashoffset = (lenA * (1 - f)).toFixed(1);
@@ -155,7 +153,7 @@
     }
   }
   function req() { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }
-  /* the 'Scroll to follow' hint pulses whenever the visitor is not actively scrolling */
+  
   var scrT; window.addEventListener('scroll', function () { if (!story) return; story.classList.add('st-scrolling'); clearTimeout(scrT);
     scrT = setTimeout(function () { story.classList.remove('st-scrolling'); }, 1200); }, { passive: true });
 
@@ -163,7 +161,7 @@
     words.forEach(function (w) { w.style.opacity = 1; });
     root.classList.add('orb-static'); setStage(4);
   } else if (PHONE) {
-    /* phones: no pinning. Each stage card reveals as it enters; loops load when publish is near */
+    
     root.classList.add('orb-phone');
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on');
       if (e.target.classList.contains('st-pub') && loops && !loops.dataset.ld) { loops.dataset.ld = 1; loops.classList.add('on');
@@ -175,7 +173,7 @@
     if (trailA) { trailA.style.strokeDasharray = lenA; trailB.style.strokeDasharray = lenB; }
     window.addEventListener('scroll', req, { passive: true }); window.addEventListener('resize', req, { passive: true }); onScroll();
   }
-  /* ---------------- Today / With the Orb ---------------- */
+  
   root.classList.add('mode-orb');
   var tog = [].slice.call(document.querySelectorAll('.st-tog button')), labels = [].slice.call(document.querySelectorAll('.st-svg text[data-today]'));
   tog.forEach(function (b) { b.addEventListener('click', function () {
@@ -185,12 +183,12 @@
     labels.forEach(function (t) { t.textContent = t.getAttribute(m === 'today' ? 'data-today' : 'data-orb'); });
   }); });
 
-  /* ---------------- the orb speaks first: the line types itself in ---------------- */
+  
   var say = document.querySelector('.say-t');
   if (say && !RM) { var full = say.textContent, k = 0; say.textContent = '';
     setTimeout(function typ() { say.textContent = full.slice(0, ++k); if (k < full.length) setTimeout(typ, 30 + (full[k - 1] === '.' || full[k - 1] === '?' ? 260 : 0)); }, 700); }
 
-  /* ---------------- keep-scrolling cue: shows at load and after a pause inside a pinned section ---------------- */
+  
   var cue = document.querySelector('.cue'), idleT;
   function pinnedOpen() {
     if (PHONE || RM) return scrollY < 120;
@@ -204,7 +202,7 @@
     setTimeout(cueShow, 1500);
     window.addEventListener('scroll', function () { cue.classList.remove('show'); clearTimeout(idleT); idleT = setTimeout(cueShow, 2500); }, { passive: true });
   }
-  /* WebGL after first paint, so the text is the LCP and nothing heavy blocks it */
+  
   var go = function () { requestAnimationFrame(function () { setTimeout(startOrb, 0); }); };
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
 })();
