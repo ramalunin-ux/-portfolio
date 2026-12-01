@@ -19,7 +19,7 @@
       var io = new IntersectionObserver(function(es){ es.forEach(function(e){
         if (e.isIntersecting){
           if (reduceM) return; /* reduced motion: posters only */
-          if (!v.src){ v.src = v.dataset.src; }
+          if (!v.src){ v.src = (v.dataset.srcSm && window.innerWidth < 700) ? v.dataset.srcSm : v.dataset.src; }
           clearTimeout(timer); timer = setTimeout(function(){ var p = v.play(); if (p && p.catch) p.catch(function(){}); }, delay);
         } else { clearTimeout(timer); v.pause(); }
       }); }, { rootMargin: "200px 0px", threshold: 0.01 });
