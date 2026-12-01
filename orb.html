@@ -367,7 +367,15 @@ body.lb-open .cursor-dot, body.lb-open .cursor-ring{display:none}
 .fo-card.pill .k,.fo-card.pill p,.fo-card.pill .alt,.fo-card.pill .fo-x{display:none}
 .fo-card.pill .ctas a.go{box-shadow:0 10px 28px #0b0c0d40}
 body.fo-hover .cursor-ring,body.fo-hover .cursor-dot{opacity:0 !important}
-.fo-card.closing{opacity:0;transform:scale(.97);transition:opacity .25s cubic-bezier(.23,1,.32,1),transform .25s cubic-bezier(.23,1,.32,1)}</style><style>
+.fo-card.closing{opacity:0;transform:scale(.97);transition:opacity .25s cubic-bezier(.23,1,.32,1),transform .25s cubic-bezier(.23,1,.32,1)}
+.fo.skin .fo-orb{background:transparent;box-shadow:none}
+.fo.skin .fo-orb::after{display:none}
+.fo-cv{position:absolute;left:50%;top:50%;width:128px;height:128px;margin:-64px 0 0 -64px;pointer-events:none}
+.fo.skin-a .fo-orb{background:radial-gradient(circle at 42% 38%,#5fe88a 0,#19c94a 38%,#0d6b2a 78%,#0a4d20 100%);box-shadow:0 0 28px 6px rgba(25,201,74,.28)}
+.fo.skin-a.cv-on .fo-orb{background:transparent;box-shadow:none}
+.fo.skin-b .fo-orb{background:radial-gradient(circle at 40% 36%,#262b30 0,#0b0c0d 70%);box-shadow:0 0 0 1px rgba(25,201,74,.35),0 0 24px 4px rgba(25,201,74,.22)}
+.fo.skin-b.cv-on .fo-orb{background:transparent;box-shadow:none}
+</style><style>
 [data-page="orb"]{--paper:#07080a;--ink:#e9ecef;--grey:#9aa3ad;--rule:#ffffff24;--card:#111316}
 html:has([data-page="orb"]),body:has([data-page="orb"]){background:#07080a;color:#e9ecef}
 [data-page="orb"] .nav .lk.open,[data-page="orb"] .nav .dd-m{background:#111316}

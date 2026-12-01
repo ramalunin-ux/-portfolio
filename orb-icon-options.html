@@ -1,0 +1,151 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Orb icon options</title>
+<style>@font-face{font-family:Archivo;font-weight:400 900;font-stretch:62% 125%;font-display:swap;src:url(/fonts/k3kQo8UDI-1M0wlSfdnoLmvDIaI.woff2) format('woff2')}
+:root{--bg:#07080a;--fg:#e9ecef;--mut:#9aa3ad;--g:#19c94a;--paper:#e4e7ea}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Archivo,system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:48px 16px 64px}
+.k{font:500 12px ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--g)}
+h1{font-weight:800;font-stretch:104%;font-size:clamp(28px,4vw,44px);line-height:1.1;margin:8px 0 10px}
+.lead{color:var(--mut);max-width:640px;margin:0 0 32px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.opt{background:#101216;border:1px solid #ffffff14;border-radius:20px;padding:20px}
+.opt h2{font-size:20px;font-weight:800;margin:0 0 14px}
+.stage{position:relative;background:var(--paper);border-radius:14px;height:300px;display:flex;align-items:center;justify-content:center;gap:40px;cursor:crosshair}
+.big canvas{width:256px;height:256px;display:block}.real{display:flex;flex-direction:column;align-items:center}
+.real canvas{width:128px;height:128px;display:block}.real span{font:500 11px ui-monospace,Menlo,monospace;text-transform:uppercase;color:#5c636b;margin-top:-18px}
+.opt p{color:#c9ced4;margin:14px 0 0}
+.go{display:inline-flex;align-items:center;min-height:40px;margin-top:16px;padding:0 16px;border-radius:999px;background:var(--g);color:#07080a;font:600 12px ui-monospace,Menlo,monospace;text-transform:uppercase;text-decoration:none}
+.note{color:var(--mut);margin-top:28px;font-size:14px}
+</style></head><body><main><span class="k">Floating orb · pick one</span><h1>Two new looks for the home-page orb</h1>
+<p class="lead">Move your cursor over each panel, hover the orb and scroll. Both keep the same card: hover or click opens it, and it stays open until you close it.</p>
+<div class="grid"><section class="opt" data-k="a"><h2>Option A · Glass orb</h2><div class="stage"><div class="big"><canvas data-k="a" data-s="2"></canvas></div><div class="real"><canvas data-k="a" data-s="1"></canvas><span>Real size</span></div></div><p>The same green sphere as the /orb page, shrunk to button size. Soft light follows your cursor and the rim glows.</p><p>The surface swirls faster while you scroll. On hover it grows a little and brightens.</p><a class="go" href="/?orb=a#selected-work-end">See it on the home page →</a></section><section class="opt" data-k="b"><h2>Option B · Ring orb</h2><div class="stage"><div class="big"><canvas data-k="b" data-s="2"></canvas></div><div class="real"><canvas data-k="b" data-s="1"></canvas><span>Real size</span></div></div><p>A dark core with a green pulse, circled by small green particles, in the site's ink and green.</p><p>The ring drifts, leans out toward your cursor and spins up when you scroll. On hover it pulls into a clean circle.</p><a class="go" href="/?orb=b#selected-work-end">See it on the home page →</a></section></div>
+<p class="note">The panels use the home page's light grey background so you see each orb where it will sit. "See it on the home page" opens the preview with that option in the right margin.</p>
+</main><script>/* Floating-orb skins. foSkin(canvas, 'a'|'b') -> {set(state), start(), stop()} or null.
+   state: mx,my = cursor direction (-1..1, eased), near 0..1, hover 0..1, flow 0..1 (scroll speed).
+   A = glass plasma sphere (same shader family as /orb). B = ink core + green particle ring. */
+window.foSkin = function (cv, v, opt) {
+  opt = opt || {};
+  'use strict';
+  var S = { mx: 0, my: 0, near: 0, hover: 0, flow: 0 }, run = false, t0 = performance.now(), raf = 0, draw;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function size() { cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); }
+  if (v === 'a') {
+    var gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' });
+    if (!gl) return null;
+    var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    var FS = [
+      'precision highp float;uniform vec2 uRes;uniform float uT;uniform vec2 uM;uniform float uH;uniform float uF;uniform float uK;',
+      /* Ashima simplex noise (MIT) */
+      'vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}',
+      'vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}',
+      'float snoise(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);',
+      'vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;',
+      'vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;',
+      'i=mod289(i);vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));',
+      'float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);',
+      'vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);',
+      'vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;',
+      'vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);',
+      'vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;',
+      'vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;',
+      'return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}',
+      'void main(){',
+      ' vec2 uv=(gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y);',
+      ' float R=.25*(1.+.03*sin(uT*1.3))*(1.+.07*uH);',
+      ' uv-=uM*.035;float r=length(uv);',
+      ' vec3 col=vec3(0.);float alpha=0.;',
+      ' if(r<R+.01){',
+      '  vec2 q=uv/R;float z=sqrt(max(0.,1.-dot(q,q)));vec3 n=normalize(vec3(q,z));',
+      '  vec3 L=normalize(vec3(uM*.8+vec2(-.3,.4),.9));',
+      '  float diff=max(dot(n,L),0.);float spec=pow(max(dot(reflect(-L,n),vec3(0.,0.,1.)),0.),18.);',
+      '  float sw=snoise(vec3(n.xy*1.5+uT*(.08+.25*uF),uT*(.2+.5*uF)))*.5+.5;',
+      '  float sw2=snoise(vec3(n.xy*5.+3.,uT*.35))*.5+.5;',
+      '  vec3 deep=vec3(.02,.16,.06),mid=vec3(.07,.66,.26),hi=vec3(.62,1.,.74);',
+      '  col=mix(deep,mid,diff*.8+sw*.2);col=mix(col,hi,pow(diff,5.)*.45+sw2*sw*.07*(1.+uH));',
+      '  col+=vec3(.75,1.,.82)*spec*.32;',              /* soft, wide highlight instead of a hard hotspot */
+      '  float fres=pow(1.-z,2.2);col=mix(col,vec3(.35,1.,.55),fres*(.55+.35*uH));',
+      '  vec2 mk=(q-uM*vec2(.22,-.22))*1.0;vec2 bq=abs(mk)-vec2(.16);float sq=length(max(bq,0.))+min(max(bq.x,bq.y),0.)-.07;',
+      '  float mark=uK*(smoothstep(.02,-.02,sq)*.75+exp(-max(sq,0.)*14.)*.35)*(.55+.45*uH+.15*sin(uT*1.3));',
+      '  col=mix(col,vec3(.8,1.,.86),clamp(mark,0.,1.)*z);',
+      '  alpha=smoothstep(R+.006,R-.006,r);',
+      ' }',
+      ' float halo=exp(-max(r-R,0.)*(16.-6.*uH))*(.35+.4*uH+.2*uF)*smoothstep(R-.02,R+.01,r)*smoothstep(.5,.36,r);',
+      ' col+=vec3(.1,.79,.29)*halo;alpha=max(alpha,halo*.85);',
+      ' gl_FragColor=vec4(col*alpha,alpha);',
+      '}'].join('\n');
+    function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; }
+    var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS); if (!vs || !fs) return null;
+    var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    var U = {}; ['uRes', 'uT', 'uM', 'uH', 'uF', 'uK'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    size(); gl.viewport(0, 0, cv.width, cv.height);
+    draw = function (t) {
+      gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform1f(U.uT, t);
+      gl.uniform2f(U.uM, S.mx, -S.my); gl.uniform1f(U.uH, Math.max(S.hover, S.near * .5)); gl.uniform1f(U.uF, S.flow); gl.uniform1f(U.uK, opt.mark ? 1 : 0);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+  } else {
+    var c = cv.getContext('2d'); if (!c) return null;
+    size();
+    var N = 44, P = [], rot = 0, last = 0;
+    for (var i = 0; i < N; i++) P.push({ a: i / N * Math.PI * 2, j: Math.random() * 6.28, s: .6 + Math.random() * .8, push: 0 });
+    draw = function (t) {
+      var W = cv.width, H = cv.height, k = W / 128, cx = W / 2 + S.mx * 3 * k, cy = H / 2 + S.my * 3 * k;
+      var dt = Math.min(.05, t - last); last = t;
+      rot += dt * (.25 + 2.2 * S.flow + .4 * S.hover);
+      c.clearRect(0, 0, W, H);
+      var br = 1 + .035 * Math.sin(t * 1.3);
+      /* soft green glow behind the core */
+      var gR = (30 + 10 * S.hover + 6 * S.near) * k, g = c.createRadialGradient(cx, cy, 0, cx, cy, gR * 1.6);
+      g.addColorStop(0, 'rgba(25,201,74,' + (.28 + .25 * S.hover) + ')'); g.addColorStop(1, 'rgba(25,201,74,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(cx, cy, gR * 1.6, 0, 6.2832); c.fill();
+      /* ink core with a green pulse in the middle (the site's ink + green mark) */
+      var cr = 19 * k * br * (1 + .06 * S.hover);
+      var cg = c.createRadialGradient(cx - cr * .3, cy - cr * .35, cr * .1, cx, cy, cr);
+      cg.addColorStop(0, '#262b30'); cg.addColorStop(1, '#0b0c0d');
+      c.fillStyle = cg; c.beginPath(); c.arc(cx, cy, cr, 0, 6.2832); c.fill();
+      var pr2 = (4.2 + 1.6 * Math.sin(t * 2.2) + 2.5 * S.hover) * k;
+      c.fillStyle = '#19c94a'; c.shadowColor = 'rgba(25,201,74,.9)'; c.shadowBlur = 10 * k;
+      c.beginPath(); c.arc(cx, cy, pr2, 0, 6.2832); c.fill(); c.shadowBlur = 0;
+      /* particle ring: drifts, swirls faster with scroll, leans out toward the cursor, tightens on hover */
+      var ca = Math.atan2(S.my, S.mx), cm = Math.min(1, Math.hypot(S.mx, S.my));
+      var R0 = (27 + 3 * S.hover) * k;
+      for (var i = 0; i < N; i++) {
+        var p = P[i], a = p.a + rot * (i % 2 ? 1 : .82);
+        var d = Math.cos(a - ca), toward = Math.max(0, d) * cm * S.near;
+        p.push += (toward - p.push) * .15;
+        var jit = (1 - S.hover) * 2.6 * k * Math.sin(t * p.s + p.j);
+        var rr = R0 + jit + p.push * 9 * k;
+        var x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+        var lit = .45 + .55 * Math.max(p.push * 1.4, S.hover * .8, .5 + .5 * Math.sin(t * 1.6 + p.j));
+        c.fillStyle = 'rgba(' + Math.round(25 + 100 * p.push) + ',' + Math.round(201 + 40 * p.push) + ',' + Math.round(74 + 80 * p.push) + ',' + lit.toFixed(3) + ')';
+        c.beginPath(); c.arc(x, y, (1.5 + .9 * p.push + .5 * S.hover) * k, 0, 6.2832); c.fill();
+      }
+    };
+  }
+  function loop(now) { if (!run) return; draw((now - t0) / 1000); raf = requestAnimationFrame(loop); }
+  return {
+    set: function (o) { for (var key in o) S[key] = o[key]; },
+    start: function () { if (!run) { run = true; raf = requestAnimationFrame(loop); } },
+    stop: function () { run = false; cancelAnimationFrame(raf); },
+    still: function () { draw(1.2); }
+  };
+};
+
+(function(){var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+[].forEach.call(document.querySelectorAll('.opt'),function(o){
+ var cvs=o.querySelectorAll('canvas'),sk=[].map.call(cvs,function(c){return foSkin(c,c.getAttribute('data-k'))}).filter(Boolean);
+ var st={mx:0,my:0,near:0,hover:0,flow:0},tg={mx:0,my:0,near:0,hover:0},flow=0;
+ o.querySelector('.stage').addEventListener('pointermove',function(e){var r=cvs[0].getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.max(1,Math.hypot(dx,dy));
+  tg.mx=dx/d*Math.min(1,d/120);tg.my=dy/d*Math.min(1,d/120);tg.near=Math.max(0,1-d/400);tg.hover=d<r.width*.3?1:0;});
+ o.querySelector('.stage').addEventListener('pointerleave',function(){tg.near=0;tg.hover=0;tg.mx=0;tg.my=0;});
+ addEventListener('scroll',function(){flow=Math.min(1,flow+.08)},{passive:true});
+ o.querySelector('.stage').addEventListener('wheel',function(){flow=Math.min(1,flow+.15)},{passive:true});
+ (function loop(){flow*=.94;['mx','my','near','hover'].forEach(function(k){st[k]+=(tg[k]-st[k])*.1});st.flow+=(flow-st.flow)*.12;
+  sk.forEach(function(s){s.set(st)});requestAnimationFrame(loop)})();
+ sk.forEach(function(s){RM?s.still():s.start()});
+});})();</script></body></html>
