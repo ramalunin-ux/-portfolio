@@ -224,6 +224,9 @@ section.sec{padding:clamp(56px,8cqi,112px) 0;border-top:1px solid var(--rule)}
 /* TILT + PARALLAX (from the original .hero-image-wrap / .hero-image-frame) */
 .hero .pic-wrap{min-width:0;width:100%;max-width:520px;justify-self:center;perspective:800px}
 .hero .pic-wrap .pic{max-width:none;transform-style:preserve-3d;transition:transform 0.3s cubic-bezier(0.03, 0.98, 0.52, 0.99);will-change:transform}
+/* badges sit 40px in front of the photo in 3D, so the tilt never sorts them behind it (no z-fighting) */
+.hero .pic-wrap .pf{transform:translateZ(0)}
+.hero .pic-wrap .badge{transform:translateZ(40px)}
 @container (max-width:640px){
   .hero .pic-wrap{order:-1;max-width:300px}
   .ctas > *{flex:1;justify-content:center}
