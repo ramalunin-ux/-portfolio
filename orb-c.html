@@ -547,9 +547,8 @@ for(var i=0;i<N;i++){var best=[];for(var j=0;j<N;j++)if(j!==i){var a=P[i],b=P[j]
  best.sort(function(p,q){return p[0]-q[0]});P[i].nb=[best[0][1],best[1][1],best[2][1]].filter(function(j){return j>i})}
 function size(){c.width=Math.round(c.clientWidth*DPR);c.height=Math.round(c.clientHeight*DPR)}size();addEventListener('resize',size);
 function cl(v){return v<0?0:v>1?1:v}function sm(e){return e*e*(3-2*e)}
-/* story progress: desktop = how far through the pinned hero; phone (no pin) = how far the orb has moved up the screen */
-function target(){if(RM)return 1;var hr=hero.getBoundingClientRect(),span=hr.height-innerHeight;
- var p=span>innerHeight*.2?cl(-hr.top/(span*.8)):cl((innerHeight*.75-vis.getBoundingClientRect().top)/(innerHeight*.6));return .12+.88*p}
+/* story progress: desktop = how far through the pinned hero; phone (no pin) = how far the visitor has scrolled */
+function target(){if(RM)return 1;var p;if(PHONE)p=cl(scrollY/(innerHeight*.7));else{var hr=hero.getBoundingClientRect(),span=hr.height-innerHeight;p=cl(-hr.top/(Math.max(span,innerHeight*.5)*.8))}return .32+.68*p}
 var mx=0,my=0,tmx=0,tmy=0;if(!RM)addEventListener('pointermove',function(e){tmx=e.clientX/innerWidth*2-1;tmy=e.clientY/innerHeight*2-1},{passive:true});
 var prog=0,rot=0,t0=performance.now(),pr=new Array(N),run=false,last=0,intro=RM?1:0;
 function frame(now){var t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000||0);last=now;
@@ -565,8 +564,8 @@ function frame(now){var t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000||0);last
  for(var i=0;i<N;i++){var a=pr[i];for(var m=0;m<P[i].nb.length;m++){var b=pr[P[i].nb[m]],al=Math.min(a[3],b[3]);if(al<.55)continue;
   var front=.5-(a[2]+b[2])*.25;x.strokeStyle='rgba(25,201,74,'+((al-.55)*.9*cl(front+.25)).toFixed(3)+')';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}}
  for(var i=0;i<N;i++){var a=pr[i],dep=cl(.55-a[2]*.45),k=a[3],tw=.8+.2*Math.sin(t*2+P[i].ph);
-  var rC=Math.round(150-125*k),gC=Math.round(165+60*k),bC=Math.round(175-95*k);
-  x.fillStyle='rgba('+rC+','+gC+','+bC+','+((.25+.75*dep)*tw*(.45+.55*k)).toFixed(3)+')';x.beginPath();x.arc(a[0],a[1],(1+1.4*dep+.6*k)*DPR,0,6.2832);x.fill();
+  var rC=Math.round(120-95*k),gC=Math.round(220+5*k),bC=Math.round(150-76*k);
+  x.fillStyle='rgba('+rC+','+gC+','+bC+','+((.35+.65*dep)*tw*(.7+.3*k)).toFixed(3)+')';x.beginPath();x.arc(a[0],a[1],(1+1.4*dep+.6*k)*DPR,0,6.2832);x.fill();
   if(k>.97&&dep>.6){x.fillStyle='rgba(25,201,74,'+(.12*dep).toFixed(3)+')';x.beginPath();x.arc(a[0],a[1],5*DPR*dep,0,6.2832);x.fill()}}
  x.globalCompositeOperation='source-over';
  if(!c.classList.contains('on'))c.classList.add('on');
