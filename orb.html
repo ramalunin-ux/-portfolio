@@ -385,6 +385,8 @@ body.fo-hover .cursor-ring,body.fo-hover .cursor-dot{opacity:0 !important}
 @media (prefers-reduced-motion:reduce){.fo.float.entering,.fo.float.entering .fo-bob::before{animation:none}}
 .fo.float.handoff:not(.in){transform:translateY(56px) scale(.6);transition:opacity .6s cubic-bezier(.23,1,.32,1),transform .6s cubic-bezier(.23,1,.32,1)}
 .fo.float.tuck{opacity:0 !important;pointer-events:none !important;transition:opacity .25s ease}
+.fo.float .fo-hint{animation:fo-bob-h 4.5s ease-in-out infinite}@keyframes fo-bob-h{50%{transform:translateX(-50%) translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.fo.float .fo-hint{animation:none}}
 </style><style>
 [data-page="orb"]{--paper:#07080a;--ink:#e9ecef;--grey:#9aa3ad;--rule:#ffffff24;--card:#111316}
 html:has([data-page="orb"]),body:has([data-page="orb"]){background:#07080a;color:#e9ecef}
