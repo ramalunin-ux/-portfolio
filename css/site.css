@@ -234,6 +234,8 @@ section.sec{padding:clamp(56px,8cqi,112px) 0;border-top:1px solid var(--rule)}
   .nav .lk.open a{min-height:32px;display:flex;align-items:center}
   .frm .ok{grid-column:auto}
 }
+/* strip labels sit centred ABOVE the strip, never on the footage (Rama 11-30) */
+.strip .stag{position:static;display:table;margin:0 auto 10px;padding:3px 9px}
 /* REACTIVE (original): scroll reveals */
 .reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease, transform 0.7s ease}
 .reveal.in{opacity:1;transform:none}
