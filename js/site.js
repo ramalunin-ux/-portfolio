@@ -15,6 +15,7 @@
     if (!("IntersectionObserver" in window)) return;
     site.querySelectorAll("video.lz").forEach(function(v, i){
       if (v.closest("[hidden]")) return;
+      if (v.dataset.desk && window.innerWidth < 700) return; /* phone: strip tiles stay as poster stills */
       var timer = null, delay = (i % 6) * 120;
       var io = new IntersectionObserver(function(es){ es.forEach(function(e){
         if (e.isIntersecting){
