@@ -244,8 +244,10 @@ section.sec{padding:clamp(56px,8cqi,112px) 0;border-top:1px solid var(--rule)}
 /* All work tiles + full-video lightbox (Rama 11-30) */
 .wmedia > .tile{position:relative;display:block;overflow:hidden;cursor:pointer;outline-offset:3px}
 .wmedia > .tile > video{width:100%;height:100%;object-fit:cover;display:block;border-radius:0;background:#111}
-.wmedia > .tile::after{content:"B6 A0 Watch";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;transition:opacity .2s ease,transform .2s ease;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#0b0c0dcc;border:1px solid #ffffff40;padding:8px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
-.wmedia > .tile:hover::after,.wmedia > .tile:focus-visible::after{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.wmedia > .tile::before{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity .2s ease;pointer-events:none;z-index:1}
+.wmedia > .tile::after{content:"\25B6\FE0E\00A0\00A0Watch";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;transition:opacity .2s ease;font:600 15px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.01em;color:#fff;text-shadow:0 1px 3px #000a,0 2px 14px #000c;pointer-events:none;white-space:nowrap;z-index:2}
+.wmedia > .tile:hover::before,.wmedia > .tile:focus-visible::before{opacity:.35}
+.wmedia > .tile:hover::after,.wmedia > .tile:focus-visible::after{opacity:1}
 .wmedia > .tile:focus-visible{outline:2px solid var(--key)}
 .lb{position:fixed;inset:0;z-index:9000;background:#05060799;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
 .lb[hidden]{display:none}
