@@ -8,6 +8,15 @@
   function speed(){ site.querySelectorAll(".strip .track").forEach(function(t){ var w = t.scrollWidth/2, pps = parseFloat(t.closest(".strip").dataset.pps) || 34; if (w > 0) t.style.setProperty("--dur", (w/pps).toFixed(1)+"s"); }); }
   speed(); window.addEventListener("resize", speed, {passive:true});
 
+  /* posters: set just before a video comes near the screen (saves ~1 MB on first load) */
+  (function(){
+    var pv = site.querySelectorAll("video[data-poster]");
+    function show(v){ if (v.dataset.poster && !v.getAttribute("poster")) v.setAttribute("poster", v.dataset.poster); }
+    if (!("IntersectionObserver" in window)){ pv.forEach(show); return; }
+    var po = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ show(e.target); po.unobserve(e.target); } }); }, { rootMargin: "900px 600px" });
+    pv.forEach(function(v){ po.observe(v); });
+  })();
+
   /* every loop loads and plays only while on screen, staggered */
   var vObs = [];
   function arm(){
@@ -93,7 +102,7 @@
       } else {
         var v = document.createElement("video");
         v.src = st ? src + "#t=" + st : src; if (st) v.addEventListener("loadedmetadata", function(){ if (v.currentTime < st - 0.5) v.currentTime = st; }, { once: true }); v.controls = true; v.autoplay = true; v.playsInline = true; v.preload = "auto";
-        var lp = t.querySelector("video"); if (lp && lp.poster) v.poster = lp.poster;
+        var lp = t.querySelector("video"); var lpp = lp && (lp.getAttribute("poster") || lp.dataset.poster); if (lpp) v.poster = lpp;
         stage.appendChild(v); var pr = v.play(); if (pr && pr.catch) pr.catch(function(){});
       }
       var name = card ? card.querySelector(".cap b").textContent : "";
