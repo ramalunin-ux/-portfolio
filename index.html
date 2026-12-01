@@ -383,6 +383,7 @@ body.fo-hover .cursor-ring,body.fo-hover .cursor-dot{opacity:0 !important}
 .fo.float.entering .fo-bob::before{content:"";position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:2px solid rgba(25,201,74,.55);pointer-events:none;animation:fo-ring 1.1s .25s cubic-bezier(.23,1,.32,1) both}
 @keyframes fo-ring{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(2.1)}}
 @media (prefers-reduced-motion:reduce){.fo.float.entering,.fo.float.entering .fo-bob::before{animation:none}}
+.fo.float.handoff:not(.in){transform:translateY(56px) scale(.6);transition:opacity .6s cubic-bezier(.23,1,.32,1),transform .6s cubic-bezier(.23,1,.32,1)}
 </style>
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
@@ -390,7 +391,7 @@ body.fo-hover .cursor-ring,body.fo-hover .cursor-dot{opacity:0 !important}
  <div class="fo-bob"><button type="button" class="fo-orb" aria-expanded="false" aria-controls="fo-card" aria-label="How I work: learn about the Orb"></button></div>
  <span class="fo-hint" aria-hidden="true">How I work</span>
  <div class="fo-card" id="fo-card" role="dialog" aria-label="How I work" hidden>
-  <button type="button" class="fo-x" aria-label="Hide for this visit">×</button>
+  <button type="button" class="fo-x" aria-label="Hide">×</button>
   <span class="k">How I work</span>
   <p>The tool you need doesn't exist yet. What if it did today?</p><span class="sub">The Orb is the agent-driven system behind your future video department.</span>
   <div class="ctas"><a class="go" href="/orb">Meet the Orb →</a><a class="alt" href="/agent-driven-video-production">How I work</a></div>
@@ -516,7 +517,8 @@ window.foSkin = function (cv, v, opt) {
   'use strict';
   var fo = document.querySelector('.fo'); if (!fo) return;
   var KEY = 'fo-off';
-  try { if (sessionStorage.getItem(KEY)) { fo.remove(); return; } } catch (e) {}
+  
+  try { sessionStorage.removeItem(KEY); } catch (e) {}
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var orb = fo.querySelector('.fo-orb'), card = fo.querySelector('.fo-card'), x = fo.querySelector('.fo-x');
   var start = document.querySelector(fo.getAttribute('data-from')), stop = document.querySelector(fo.getAttribute('data-until'));
@@ -607,7 +609,7 @@ window.foSkin = function (cv, v, opt) {
   }
   fo.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) { setOpen(false, false); orb.focus(); } });
   document.addEventListener('click', function (e) { if (open && !fo.contains(e.target)) setOpen(false, false); });
-  x.addEventListener('click', function (e) { e.stopPropagation(); try { sessionStorage.setItem(KEY, '1'); } catch (er) {} fo.classList.add('gone');
+  x.addEventListener('click', function (e) { e.stopPropagation(); fo.classList.add('gone');
     setTimeout(function () { fo.remove(); }, 220); });
 
   if (mode === 'float') {
@@ -623,7 +625,7 @@ window.foSkin = function (cv, v, opt) {
     function check() {
       var a = start ? start.getBoundingClientRect().bottom : 0, b = stop ? stop.getBoundingClientRect().top : innerHeight;
       var v = a < innerHeight * 0.55 && b > innerHeight * 0.75;
-      if (v !== vis) { vis = v; skinOn(v); if (v && !entered) enter(); fo.classList.toggle('in', v); if (!v && open) setOpen(false, false); }
+      if (v !== vis) { vis = v; skinOn(v); if (v && !entered) enter(); fo.classList.toggle('handoff', !v && b <= innerHeight * 0.75); fo.classList.toggle('in', v); if (!v && open) setOpen(false, false); }
     }
     addEventListener('scroll', function () { requestAnimationFrame(check); }, { passive: true }); check();
     if (!RM) {
