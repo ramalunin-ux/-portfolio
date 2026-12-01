@@ -670,8 +670,8 @@ for(var i=0;i<N;i++){var best=[];for(var j=0;j<N;j++)if(j!==i){var a=P[i],b=P[j]
  best.sort(function(p,q){return p[0]-q[0]});P[i].nb=[best[0][1],best[1][1],best[2][1]].filter(function(j){return j>i})}
 function size(){c.width=Math.round(c.clientWidth*DPR);c.height=Math.round(c.clientHeight*DPR)}size();addEventListener('resize',size);
 function cl(v){return v<0?0:v>1?1:v}function sm(e){e=cl(e);return e*e*(3-2*e)}function seg(p,a,b){return sm((p-a)/(b-a))}
-/* scroll position -> journey progress (desktop: through the pinned hero; phone: first 1.4 screens of scroll) */
-function target(){if(PHONE)return cl(scrollY/(innerHeight*1.4));var hr=hero.getBoundingClientRect(),span=hr.height-innerHeight;return cl(-hr.top/(Math.max(span,innerHeight*.5)*.92))}
+/* scroll position -> journey progress (desktop: through the pinned hero; phone: done by the time the orb is 70% scrolled off) */
+var vBot=0;function target(){if(PHONE){if(!vBot){var r=vis.getBoundingClientRect();vBot=r.top+scrollY+r.height*.7}return cl(scrollY/vBot)}var hr=hero.getBoundingClientRect(),span=hr.height-innerHeight;return cl(-hr.top/(Math.max(span,innerHeight*.5)*.92))}
 /* cursor / touch: position relative to the orb centre, in orb radii */
 var px=0,py=0,has=0,ox=0,oy=0,cxp=0,cyp=0,near=0;
 function aim(cx,cy){var r=vis.getBoundingClientRect();px=(cx-(r.left+r.width/2))/(r.width/2);py=(cy-(r.top+r.height/2))/(r.height/2);has=1}
@@ -682,7 +682,7 @@ addEventListener('touchmove',function(e){var t=e.touches[0];aim(t.clientX,t.clie
 addEventListener('touchend',function(){has=0},{passive:true});
 var prog=0,rot=0,t0=performance.now(),pr=new Array(N),run=false,last=0,intro=0,glassOn=false;
 function frame(now){var t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000||0);last=now;
- intro=Math.min(1,intro+dt*.8);var tg=Math.max(target(),.22*sm(intro));prog+=(tg-prog)*.09;
+ intro=Math.min(1,intro+dt*.8);var tg=Math.max(target(),.08*sm(intro));prog+=(tg-prog)*.09;
  var gather=seg(prog,0,.34),solid=seg(prog,.34,.6),morph=seg(prog,.6,.8),formed=seg(prog,.26,.4);
  /* follow: eased drift toward the pointer once formed; never further left than 6% of the orb box so it stays off the copy */
  var lim=PHONE?.1:.16,tx=has?Math.max(-.06,Math.min(lim,px*.18)):0,ty=has?Math.max(-lim,Math.min(lim,py*.18)):0;
