@@ -141,7 +141,7 @@
   function onScroll() {
     ticking = false;
     if (hero) { var hp = progress(hero); scrollP = hp;
-      var n = words.length; words.forEach(function (w, k) { w.style.opacity = (0.45 + 0.55 * clamp(hp * 1.6 * n - k)).toFixed(3); }); }
+      var n = words.length; words.forEach(function (w, k) { w.style.opacity = RM ? 1 : (0.45 + 0.55 * clamp(hp * 1.6 * n - k)).toFixed(3); }); }
     if (story && pathA && !PHONE) {
       var p = progress(story), f = along(p);
       place(tokA, pathA, lenA, f);
@@ -151,11 +151,12 @@
       trailA.style.strokeDashoffset = (lenA * (1 - f)).toFixed(1);
       trailB.style.strokeDashoffset = (lenB * (1 - clamp(f / fQA))).toFixed(1);
       var s = 0; for (var i = 0; i < TH.length; i++) if (p >= TH[i]) s = i; setStage(s);
+      story.classList.toggle('st-going', p > 0.02);
     }
   }
   function req() { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }
 
-  if (RM) {
+  if (RM && PHONE) {
     words.forEach(function (w) { w.style.opacity = 1; });
     root.classList.add('orb-static'); setStage(4);
   } else if (PHONE) {
