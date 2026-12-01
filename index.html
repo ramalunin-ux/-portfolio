@@ -633,17 +633,19 @@ window.foSkin = function (cv, v, opt) {
       
       var tx = 0, ty = 0, cx = 0, cy = 0, near = 0, cn = 0, raf = 0, fr = 0;
       function bounds() {
-        var mL = corner ? 0 : Math.max(0, (innerWidth - 1112) / 2 - 110);
-        return { l: -Math.min(220, mL), r: 8, v: Math.min(220, innerHeight * 0.3) };
+        var mL = corner ? 12 : Math.max(0, (innerWidth - 1112) / 2 - 110);
+        return { l: -Math.min(50, mL), r: 8, v: 50 };
       }
       function blocked(dx, dy) {
         var r = orb.getBoundingClientRect(), hx = r.left - cx + dx, hy = r.top - cy + dy;
-        return hits({ left: hx - 6, top: hy - 6, right: hx + r.width + 6, bottom: hy + r.height + 6 });
+        return hits({ left: hx - 6, top: hy - 6, right: hx + r.width + 6, bottom: hy + r.height + 34 });
       }
       function loop() {
         if ((++fr % 6) === 0 && (Math.abs(tx) + Math.abs(ty) > 4) && blocked(tx, ty)) { tx *= 0.5; ty *= 0.5; if (Math.abs(tx) + Math.abs(ty) < 8) { tx = 0; ty = 0; } }
-        cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06; cn += (near - cn) * 0.12;
-        orb.style.transform = 'translate(' + cx.toFixed(2) + 'px,' + cy.toFixed(2) + 'px) scale(' + (1 + cn * (skin ? 0.05 : 0.12)).toFixed(3) + ')';
+        if (open) { tx = cx; ty = cy; }
+        cx += (tx - cx) * 0.05; cy += (ty - cy) * 0.05; cn += (near - cn) * 0.12;
+        fo.style.translate = cx.toFixed(2) + 'px ' + cy.toFixed(2) + 'px';
+        orb.style.transform = 'scale(' + (1 + cn * (skin ? 0.05 : 0.12)).toFixed(3) + ')';
         orb.style.setProperty('--glow', cn.toFixed(3));
         raf = (Math.abs(tx - cx) + Math.abs(ty - cy) + Math.abs(near - cn) > 0.05) ? requestAnimationFrame(loop) : 0;
       }
@@ -655,7 +657,7 @@ window.foSkin = function (cv, v, opt) {
         if (!open) {
           var hdx = e.clientX - (ocx - cx), hdy = e.clientY - (ocy - cy), hd = Math.hypot(hdx, hdy), B = bounds();
           if (d >= 150) {
-            if (hd < 900) { tx = Math.max(B.l, Math.min(B.r, hdx * 0.33)); ty = Math.max(-B.v, Math.min(B.v, hdy * 0.33)); }
+            if (hd < 900) { tx = Math.max(B.l, Math.min(B.r, hdx * 0.12)); ty = Math.max(-B.v, Math.min(B.v, hdy * 0.12)); }
             else { tx = 0; ty = 0; }
           }
         }
