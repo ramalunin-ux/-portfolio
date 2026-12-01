@@ -37,7 +37,8 @@
       io.observe(v); vObs.push(io);
     });
   }
-  arm();
+  /* loops start right after the page has loaded, so first paint is the posters (faster LCP) */
+  if (document.readyState === "complete") arm(); else window.addEventListener("load", function(){ setTimeout(arm, 150); });
 
   /* counters count up once on view (final value at rest) */
   if (!reduceM && "IntersectionObserver" in window){
