@@ -376,7 +376,7 @@ body.fo-hover .cursor-ring,body.fo-hover .cursor-dot{opacity:0 !important}
 .fo.skin-b .fo-orb{background:radial-gradient(circle at 40% 36%,#262b30 0,#0b0c0d 70%);box-shadow:0 0 0 1px rgba(25,201,74,.35),0 0 24px 4px rgba(25,201,74,.22)}
 .fo.skin-b.cv-on .fo-orb{background:transparent;box-shadow:none}
 
-.fo.float.corner{right:28px;top:auto;bottom:44px;margin-top:0}
+.fo.float.narrow{right:20px}
 .fo.float.entering{animation:fo-rise .9s cubic-bezier(.23,1,.32,1) both}
 @keyframes fo-rise{0%{opacity:0;transform:translateY(48px) scale(.55)}55%{opacity:1;transform:translateY(-6px) scale(1.08)}100%{opacity:1;transform:none}}
 .fo-bob{position:relative}
@@ -527,7 +527,7 @@ window.foSkin = function (cv, v, opt) {
   var FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
   var mode = (gutterOK() || (FINE && innerWidth >= 700)) ? 'float' : 'inline';
   var corner = mode === 'float' && !gutterOK();
-  fo.classList.add(mode); if (corner) fo.classList.add('corner');
+  fo.classList.add(mode); if (corner) fo.classList.add('narrow');
   
   var SK = fo.getAttribute('data-skin') || '';
   var skin = null, cvs = null, MARK = fo.getAttribute('data-mark') === '1';
@@ -623,7 +623,7 @@ window.foSkin = function (cv, v, opt) {
     }
     function check() {
       var a = start ? start.getBoundingClientRect().bottom : 0, b = stop ? stop.getBoundingClientRect().top : innerHeight;
-      var v = a < innerHeight * 0.55 && b > innerHeight * 0.75;
+      var v = a < innerHeight * (corner ? 0.4 : 0.55) && b > innerHeight * 0.75;
       if (v !== vis) { vis = v; skinOn(v); if (v && !entered) enter(); fo.classList.toggle('handoff', !v && b <= innerHeight * 0.75); fo.classList.toggle('in', v); if (!v && open) setOpen(false, false); }
     }
     addEventListener('scroll', function () { requestAnimationFrame(check); }, { passive: true }); check();
@@ -631,20 +631,38 @@ window.foSkin = function (cv, v, opt) {
     addEventListener('load', check); addEventListener('pageshow', check); addEventListener('resize', function () { requestAnimationFrame(check); }); setTimeout(check, 600); setTimeout(check, 1500);
     if (!RM) {
       
-      var tx = 0, ty = 0, cx = 0, cy = 0, near = 0, cn = 0, raf = 0;
+      var tx = 0, ty = 0, cx = 0, cy = 0, near = 0, cn = 0, raf = 0, fr = 0;
+      function bounds() {
+        var mL = corner ? 0 : Math.max(0, (innerWidth - 1112) / 2 - 110);
+        return { l: -Math.min(220, mL), r: 8, v: Math.min(220, innerHeight * 0.3) };
+      }
+      function blocked(dx, dy) {
+        var r = orb.getBoundingClientRect(), hx = r.left - cx + dx, hy = r.top - cy + dy;
+        return hits({ left: hx - 6, top: hy - 6, right: hx + r.width + 6, bottom: hy + r.height + 6 });
+      }
       function loop() {
-        cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12; cn += (near - cn) * 0.12;
+        if ((++fr % 6) === 0 && (Math.abs(tx) + Math.abs(ty) > 4) && blocked(tx, ty)) { tx *= 0.5; ty *= 0.5; if (Math.abs(tx) + Math.abs(ty) < 8) { tx = 0; ty = 0; } }
+        cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06; cn += (near - cn) * 0.12;
         orb.style.transform = 'translate(' + cx.toFixed(2) + 'px,' + cy.toFixed(2) + 'px) scale(' + (1 + cn * (skin ? 0.05 : 0.12)).toFixed(3) + ')';
         orb.style.setProperty('--glow', cn.toFixed(3));
-        raf = (Math.abs(tx - cx) + Math.abs(ty - cy) + Math.abs(near - cn) > 0.02) ? requestAnimationFrame(loop) : 0;
+        raf = (Math.abs(tx - cx) + Math.abs(ty - cy) + Math.abs(near - cn) > 0.05) ? requestAnimationFrame(loop) : 0;
       }
       addEventListener('pointermove', function (e) {
         if (!vis) return;
-        var r = orb.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy);
-        var k = d < 240 ? 1 - d / 240 : 0; near = k; tx = dx * 0.08 * k; ty = dy * 0.08 * k;
-        if (skin) { var dd = Math.max(d, 1); sx = dx / dd * Math.min(1, d / 60); sy = dy / dd * Math.min(1, d / 60); tnear = k; kick(); }
+        var r = orb.getBoundingClientRect(), ocx = r.left + r.width / 2, ocy = r.top + r.height / 2;
+        var dx = e.clientX - ocx, dy = e.clientY - ocy, d = Math.hypot(dx, dy);
+        near = d < 240 ? 1 - d / 240 : 0;
+        if (!open) {
+          var hdx = e.clientX - (ocx - cx), hdy = e.clientY - (ocy - cy), hd = Math.hypot(hdx, hdy), B = bounds();
+          if (d >= 150) {
+            if (hd < 900) { tx = Math.max(B.l, Math.min(B.r, hdx * 0.33)); ty = Math.max(-B.v, Math.min(B.v, hdy * 0.33)); }
+            else { tx = 0; ty = 0; }
+          }
+        }
+        if (skin) { var dd = Math.max(d, 1); sx = dx / dd * Math.min(1, d / 60); sy = dy / dd * Math.min(1, d / 60); tnear = near; kick(); }
         if (!raf) raf = requestAnimationFrame(loop);
       }, { passive: true });
+      document.addEventListener('pointerleave', function () { tx = 0; ty = 0; near = 0; if (!raf) raf = requestAnimationFrame(loop); });
     }
   } else {
     new IntersectionObserver(function (es) { if (es[0].isIntersecting) fo.classList.add('in'); }, { rootMargin: '0px 0px -10% 0px' }).observe(fo);
