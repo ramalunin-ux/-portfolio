@@ -83,16 +83,16 @@
         bp = lb.querySelector(".lb-prev"), bn = lb.querySelector(".lb-next"), group = [], idx = 0, opener = null;
     function show(i){
       idx = (i + group.length) % group.length;
-      var t = group[idx], src = t.dataset.full, o = t.dataset.o, card = t.closest(".card");
+      var t = group[idx], src = t.dataset.full, o = t.dataset.o, st = parseFloat(t.dataset.t) || 0, card = t.closest(".card");
       stage.className = "lb-stage " + o; stage.innerHTML = "";
       if (/^yts?:/.test(src)){
         var id = src.split(":")[1], f = document.createElement("iframe");
-        f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?autoplay=1&rel=0&playsinline=1&modestbranding=1";
+        f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?autoplay=1&rel=0&playsinline=1&modestbranding=1" + (st ? "&start=" + Math.floor(st) : "");
         f.title = "Video player"; f.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture"; f.setAttribute("allowfullscreen", "");
         stage.appendChild(f);
       } else {
         var v = document.createElement("video");
-        v.src = src; v.controls = true; v.autoplay = true; v.playsInline = true; v.preload = "auto";
+        v.src = st ? src + "#t=" + st : src; if (st) v.addEventListener("loadedmetadata", function(){ if (v.currentTime < st - 0.5) v.currentTime = st; }, { once: true }); v.controls = true; v.autoplay = true; v.playsInline = true; v.preload = "auto";
         var lp = t.querySelector("video"); if (lp && lp.poster) v.poster = lp.poster;
         stage.appendChild(v); var pr = v.play(); if (pr && pr.catch) pr.catch(function(){});
       }
