@@ -340,7 +340,7 @@ body.lb-open .cursor-dot, body.lb-open .cursor-ring{display:none}
 .fo.float .fo-bob{animation:fo-bob 4.5s ease-in-out infinite}
 @keyframes fo-bob{50%{transform:translateY(-8px)}}
 .fo-orb:focus-visible{outline:2px solid #19c94a;outline-offset:6px}
-.fo-card{position:absolute;right:calc(100% + 18px);top:50%;width:290px;background:#07080a;color:#e9ecef;border-radius:20px;padding:20px 20px 18px;box-shadow:0 18px 44px #0b0c0d40;
+.fo-card{position:absolute;right:calc(100% + 18px);top:50%;width:290px;background:#07080a;border:1px solid #ffffff2e;color:#e9ecef;border-radius:20px;padding:20px 20px 18px;box-shadow:0 18px 44px #0b0c0d40;
  transform-origin:right center;transform:translateY(-50%);animation:fo-in .22s var(--ease)}
 .fo.inline .fo-card{position:relative;right:auto;top:auto;transform:none;width:100%;max-width:420px;margin-top:12px;transform-origin:top right}
 @keyframes fo-in{from{opacity:0;transform:translateY(-50%) translateX(8px) scale(.96)}}
@@ -356,7 +356,7 @@ body.lb-open .cursor-dot, body.lb-open .cursor-ring{display:none}
 .fo-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#9aa3ad;font:400 18px/1 var(--body);cursor:pointer}
 .fo-x:hover{color:#fff;background:#ffffff14}
 .fo-hint{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--grey);margin-top:10px;text-align:center}
-.fo.float .fo-hint{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;opacity:.8}
+.fo.float .fo-hint{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);white-space:nowrap;margin:0;padding:4px 10px;border-radius:999px;background:#07080a;color:#e9ecef;border:1px solid #ffffff2e;opacity:1;transition:opacity .2s ease}
 .fo.open .fo-hint{opacity:0}
 @media (prefers-reduced-motion:reduce){.fo,.fo-card,.fo.float .fo-bob{transition:none;animation:none}}
 .fo.float .fo-card{right:auto;top:auto;transform:none;animation-name:fo-in-f}
@@ -382,6 +382,7 @@ body.fo-hover .cursor-ring,body.fo-hover .cursor-dot{opacity:0 !important}
 @keyframes fo-ring{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(2.1)}}
 @media (prefers-reduced-motion:reduce){.fo.float.entering,.fo.float.entering .fo-bob::before{animation:none}}
 .fo.float.handoff:not(.in){transform:translateY(56px) scale(.6);transition:opacity .6s cubic-bezier(.23,1,.32,1),transform .6s cubic-bezier(.23,1,.32,1)}
+.fo.float.tuck{opacity:0 !important;pointer-events:none !important;transition:opacity .25s ease}
 </style><meta name="robots" content="noindex"><style>.nf{padding-bottom:clamp(80px,14vh,160px)}.nf p{font-size:18px;max-width:52ch;color:#2b3035}.nf-ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}</style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="site" id="site" data-page="404"><div class="wrap nav"><a class="nm" href="/">RAMA LUNIN</a><nav class="lk" aria-label="Main"><a href="/work">Work</a><a href="/#about">About</a><div class="dd"><button type="button" class="dd-b" aria-expanded="false" aria-controls="dd-how">How I work<span class="chev" aria-hidden="true"></span></button><div class="dd-m" id="dd-how"><a href="/agent-driven-video-production">Agent-driven video production</a><a href="/orb">The Orb<small>The system behind your future video department</small></a></div></div><a href="/#services">Services</a><a href="/#contact">Contact</a></nav><button type="button" class="menu" aria-label="Menu" aria-expanded="false">≡</button></div><main id="main"><div class="wrap wtop nf"><span class="kick">404</span><h1>This page doesn't exist</h1><p>The link may be old, or the address has a typo. Everything else is one click away.</p><div class="ctas nf-ctas"><a class="go" href="/">Back to home</a><a href="/work">Selected work</a></div></div></main><footer class="wrap foot"><a class="fn" href="/">RAMA LUNIN</a><span class="fl"><a href="/">Home</a><a href="/work">Work</a><a href="/#about">About</a><a href="/#services">Services</a><a href="/#contact">Contact</a><a href="/agent-driven-video-production">How I work</a><a href="https://www.linkedin.com/in/ramalunin/" target="_blank" rel="noopener">LinkedIn</a></span><span>© 2026 Rama Lunin</span></footer><div class="lb" hidden role="dialog" aria-modal="true" aria-label="Video player"><div class="lb-in"><button type="button" class="lb-x" aria-label="Close video">&times;</button><button type="button" class="lb-nav lb-prev" aria-label="Previous video">&#8249;</button><div class="lb-stage"></div><button type="button" class="lb-nav lb-next" aria-label="Next video">&#8250;</button><p class="lb-cap"></p></div></div></div>
