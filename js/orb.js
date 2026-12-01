@@ -108,6 +108,10 @@
   var nodes = [].slice.call(document.querySelectorAll('.st-node')), tokA = document.querySelector('.tok-a'), tokB = document.querySelector('.tok-b');
   var pathA = document.querySelector('.path-a'), pathB = document.querySelector('.path-b'), trailA = document.querySelector('.trail-a'), trailB = document.querySelector('.trail-b');
   var loops = document.querySelector('.st-loops');
+  /* posters for the publish loops load only when the story gets near (keeps the first load light) */
+  if (loops) new IntersectionObserver(function (es, ob) { if (es[0].isIntersecting) { ob.disconnect();
+    [].forEach.call(loops.querySelectorAll('video[data-poster]'), function (v) { v.poster = v.getAttribute('data-poster'); }); } },
+    { rootMargin: '600px 0px' }).observe(story || loops);
   var lenA = pathA ? pathA.getTotalLength() : 0, lenB = pathB ? pathB.getTotalLength() : 0;
   /* stage thresholds on the story's scroll progress: idea, leads, QA, review, publish */
   var TH = [0, 0.16, 0.46, 0.64, 0.82];
