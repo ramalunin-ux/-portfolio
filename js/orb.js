@@ -151,10 +151,13 @@
       trailA.style.strokeDashoffset = (lenA * (1 - f)).toFixed(1);
       trailB.style.strokeDashoffset = (lenB * (1 - clamp(f / fQA))).toFixed(1);
       var s = 0; for (var i = 0; i < TH.length; i++) if (p >= TH[i]) s = i; setStage(s);
-      story.classList.toggle('st-going', p > 0.02);
+      story.classList.toggle('st-done', p > 0.97);
     }
   }
   function req() { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }
+  /* the 'Scroll to follow' hint pulses whenever the visitor is not actively scrolling */
+  var scrT; window.addEventListener('scroll', function () { if (!story) return; story.classList.add('st-scrolling'); clearTimeout(scrT);
+    scrT = setTimeout(function () { story.classList.remove('st-scrolling'); }, 1200); }, { passive: true });
 
   if (RM && PHONE) {
     words.forEach(function (w) { w.style.opacity = 1; });
