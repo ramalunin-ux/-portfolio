@@ -627,6 +627,8 @@ window.foSkin = function (cv, v, opt) {
       if (v !== vis) { vis = v; skinOn(v); if (v && !entered) enter(); fo.classList.toggle('handoff', !v && b <= innerHeight * 0.75); fo.classList.toggle('in', v); if (!v && open) setOpen(false, false); }
     }
     addEventListener('scroll', function () { requestAnimationFrame(check); }, { passive: true }); check();
+    
+    addEventListener('load', check); addEventListener('pageshow', check); addEventListener('resize', function () { requestAnimationFrame(check); }); setTimeout(check, 600); setTimeout(check, 1500);
     if (!RM) {
       
       var tx = 0, ty = 0, cx = 0, cy = 0, near = 0, cn = 0, raf = 0;
