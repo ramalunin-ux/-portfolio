@@ -5,7 +5,7 @@
   var reduceM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* strips: constant speed (~34 px/s) */
-  function speed(){ site.querySelectorAll(".strip .track").forEach(function(t){ var w = t.scrollWidth/2; if (w > 0) t.style.setProperty("--dur", (w/34).toFixed(1)+"s"); }); }
+  function speed(){ site.querySelectorAll(".strip .track").forEach(function(t){ var w = t.scrollWidth/2, pps = parseFloat(t.closest(".strip").dataset.pps) || 34; if (w > 0) t.style.setProperty("--dur", (w/pps).toFixed(1)+"s"); }); }
   speed(); window.addEventListener("resize", speed, {passive:true});
 
   /* every loop loads and plays only while on screen, staggered */
