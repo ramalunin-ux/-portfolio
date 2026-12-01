@@ -134,7 +134,7 @@
   function onScroll() {
     ticking = false;
     if (hero) { var hp = progress(hero); scrollP = hp;
-      var n = words.length; words.forEach(function (w, k) { w.style.opacity = (0.16 + 0.84 * clamp(hp * 1.6 * n - k)).toFixed(3); }); }
+      var n = words.length; words.forEach(function (w, k) { w.style.opacity = (0.45 + 0.55 * clamp(hp * 1.6 * n - k)).toFixed(3); }); }
     if (story && pathA && !PHONE) {
       var p = progress(story), f = along(p);
       place(tokA, pathA, lenA, f);
