@@ -126,8 +126,11 @@
   function along(p) { for (var i = 1; i < KEYS.length; i++) if (p <= KEYS[i][0]) { var a = KEYS[i - 1], b = KEYS[i], k = (p - a[0]) / ((b[0] - a[0]) || 1);
     k = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; return a[1] + (b[1] - a[1]) * k; } return 1; }
   function place(tok, path, len, f) { var pt = path.getPointAtLength(len * f); tok.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ' ' + (pt.y - 34).toFixed(1) + ')'); }
+  var stN = document.querySelector('.st-n'), bars = [].slice.call(document.querySelectorAll('.st-bars i'));
   function setStage(i) {
     if (i === current) return; current = i;
+    if (stN) stN.textContent = (i + 1) + ' / 5';
+    bars.forEach(function (b, k) { b.classList.toggle('on', k <= i); });
     stages.forEach(function (s, k) { s.classList.toggle('on', k === i); s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
     nodes.forEach(function (n) { var k = +n.getAttribute('data-k'); n.classList.toggle('lit', k <= i); n.classList.toggle('now', k === i); });
     if (i === 4 && loops && !loops.dataset.ld && !RM) { loops.dataset.ld = 1;
@@ -167,6 +170,35 @@
   } else {
     if (trailA) { trailA.style.strokeDasharray = lenA; trailB.style.strokeDasharray = lenB; }
     window.addEventListener('scroll', req, { passive: true }); window.addEventListener('resize', req, { passive: true }); onScroll();
+  }
+  /* ---------------- Today / With the Orb ---------------- */
+  root.classList.add('mode-orb');
+  var tog = [].slice.call(document.querySelectorAll('.st-tog button')), labels = [].slice.call(document.querySelectorAll('.st-svg text[data-today]'));
+  tog.forEach(function (b) { b.addEventListener('click', function () {
+    var m = b.getAttribute('data-mode');
+    root.classList.toggle('mode-today', m === 'today'); root.classList.toggle('mode-orb', m === 'orb');
+    tog.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    labels.forEach(function (t) { t.textContent = t.getAttribute(m === 'today' ? 'data-today' : 'data-orb'); });
+  }); });
+
+  /* ---------------- the orb speaks first: the line types itself in ---------------- */
+  var say = document.querySelector('.say-t');
+  if (say && !RM) { var full = say.textContent, k = 0; say.textContent = '';
+    setTimeout(function typ() { say.textContent = full.slice(0, ++k); if (k < full.length) setTimeout(typ, 30 + (full[k - 1] === '.' || full[k - 1] === '?' ? 260 : 0)); }, 700); }
+
+  /* ---------------- keep-scrolling cue: shows at load and after a pause inside a pinned section ---------------- */
+  var cue = document.querySelector('.cue'), idleT;
+  function pinnedOpen() {
+    if (PHONE || RM) return scrollY < 120;
+    var h = hero && hero.getBoundingClientRect(), st = story && story.getBoundingClientRect();
+    if (h && h.bottom > innerHeight * 0.9 && progress(hero) < 0.9) return true;
+    if (st && st.top <= 1 && st.bottom >= innerHeight && progress(story) < 0.97) return true;
+    return false;
+  }
+  function cueShow() { if (cue && pinnedOpen()) cue.classList.add('show'); }
+  if (cue) {
+    setTimeout(cueShow, 1500);
+    window.addEventListener('scroll', function () { cue.classList.remove('show'); clearTimeout(idleT); idleT = setTimeout(cueShow, 2500); }, { passive: true });
   }
   /* WebGL after first paint, so the text is the LCP and nothing heavy blocks it */
   var go = function () { requestAnimationFrame(function () { setTimeout(startOrb, 0); }); };
