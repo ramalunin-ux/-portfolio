@@ -57,6 +57,12 @@
   .shelf.orbiting img:nth-child(n) { display: block; }
 
   section { padding: 36px 0; }
+  .videos { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 640px) { .videos { grid-template-columns: 1fr; } }
+  .videos figure { margin: 0; }
+  .vid { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); background: #000; }
+  .vid iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .videos figcaption { font: 13px/1.4 Inter, system-ui, sans-serif; color: var(--muted); margin-top: 8px; }
   h2 { font-weight: 600; font-size: 28px; margin: 0 0 12px; }
   p { margin: 0 0 14px; }
   .why a { color: var(--accent); }
@@ -149,6 +155,20 @@
       <p>I wanted to read the books the way Srila Prabhupada saw them. He was here when these editions came out, and he read from them himself.</p>
       <p>Where the text was changed later, the app shows you both versions, and the original manuscript where we have it. It's honest both ways. Sometimes the later edition is the one closer to his manuscript, and the app tells you that too.</p>
       <p>The whole app is built around being open about the text, and that goes for my work too. If you have a question or a suggestion, or you find something that needs correcting, please write to me at <a href="mailto:ramalunin@gmail.com?subject=VedaBase%20First%20Editions">ramalunin@gmail.com</a>. Everyone's welcome to.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>See it in action</h2>
+    <div class="videos">
+      <figure>
+        <div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/Eijg7xjPIFo" title="The Original VedaBase Is Back" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+        <figcaption>The Original VedaBase Is Back</figcaption>
+      </figure>
+      <figure>
+        <div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/ye7C_AChJ2U" title="Prabhupada's First Editions, Searchable Again" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+        <figcaption>Prabhupada's First Editions, Searchable Again</figcaption>
+      </figure>
     </div>
   </section>
 
