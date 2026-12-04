@@ -1,14 +1,27 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "portfolio",
+  "main": "worker/index.js",
   "compatibility_date": "2026-06-18",
   "observability": {
     "enabled": true
   },
   "assets": {
     "directory": ".",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Only /api/* reaches the script; everything else is the static site as before.
+    "run_worker_first": ["/api/*"]
   },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "vedabase-signups", "database_id": "46bb0cac-0792-45ea-8eff-b5e547cf8abf" }
+  ],
+  // Email Routing is on for ramalunin.com and ramalunin@gmail.com is verified.
+  "send_email": [
+    { "name": "NOTIFY", "destination_address": "ramalunin@gmail.com" }
+  ],
+  "vars": { "NOTIFY_FROM": "vedabase@ramalunin.com", "NOTIFY_TO": "ramalunin@gmail.com" },
+  // Secrets (set with `wrangler versions secret put`, not in git): ADMIN_KEY, IP_SALT.
   "compatibility_flags": [
     "nodejs_compat"
   ]
